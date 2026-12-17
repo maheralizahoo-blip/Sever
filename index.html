@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة المعدل للطلاب</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      color: #222;
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h1 { font-size: 1.4rem; margin-top: 0; text-align: center; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    input[type="text"] { flex: 2; }
+    input[type="number"] { flex: 1; }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-add { background: #e9ecef; width: 100%; margin-bottom: 12px; }
+    .btn-calc { background: #2563eb; color: #fff; width: 100%; font-weight: bold; }
+    .result {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #16a34a;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>حاسبة المعدل الجامعي</h1>
+    <div id="courses">
+      <div class="row">
+        <input type="text" placeholder="اسم المادة" />
+        <input type="number" class="grade" placeholder="الدرجة (0-100)" min="0" max="100" />
+        <input type="number" class="credits" placeholder="الوحدات" min="1" value="3" />
+      </div>
+    </div>
+    <button class="btn-add" onclick="addRow()">+ إضافة مادة أخرى</button>
+    <button class="btn-calc" onclick="calculate()">احسب المعدل</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function addRow() {
+      const div = document.createElement('div');
+      div.className = 'row';
+      div.innerHTML = `
+        <input type="text" placeholder="اسم المادة" />
+        <input type="number" class="grade" placeholder="الدرجة (0-100)" min="0" max="100" />
+        <input type="number" class="credits" placeholder="الوحدات" min="1" value="3" />
+      `;
+      document.getElementById('courses').appendChild(div);
+    }
+
+    function calculate() {
+      const grades = document.querySelectorAll('.grade');
+      const credits = document.querySelectorAll('.credits');
+      let totalWeighted = 0;
+      let totalCredits = 0;
+
+      for (let i = 0; i < grades.length; i++) {
+        const g = parseFloat(grades[i].value);
+        const c = parseFloat(credits[i].value);
+        if (!isNaN(g) && !isNaN(c) && c > 0) {
+          totalWeighted += g * c;
+          totalCredits += c;
+        }
+      }
+
+      const res = document.getElementById('result');
+      if (totalCredits === 0) {
+        res.style.color = '#dc2626';
+        res.textContent = 'أدخل درجة ووحدات مادة واحدة على الأقل.';
+      } else {
+        res.style.color = '#16a34a';
+        res.textContent = `معدلك الفصلي: ${(totalWeighted / totalCredits).toFixed(2)}%`;
+      }
+    }
+  </script>
+</body>
+</html>
